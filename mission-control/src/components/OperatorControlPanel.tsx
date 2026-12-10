@@ -6,38 +6,35 @@ import {
   Radiation,
   RefreshCw,
   ShieldAlert,
-  Sliders,
+  RotateCcw,
   CheckCircle2,
   AlertCircle,
   Radio,
-  Zap,
+  PlayCircle,
 } from "lucide-react";
 
 interface OperatorControlPanelProps {
   pollingMode: "POLLING" | "STREAMING";
   onPollingModeChange: (mode: "POLLING" | "STREAMING") => void;
+  technicalMode?: boolean;
 }
 
 export default function OperatorControlPanel({
   pollingMode,
   onPollingModeChange,
+  technicalMode = false,
 }: OperatorControlPanelProps) {
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error" | "warning";
     message: string;
-    timestamp: string;
   } | null>(null);
 
   const showFeedback = (
     type: "success" | "error" | "warning",
     message: string
   ) => {
-    setFeedback({
-      type,
-      message,
-      timestamp: new Date().toLocaleTimeString(),
-    });
+    setFeedback({ type, message });
     setTimeout(() => {
       setFeedback(null);
     }, 4500);
@@ -46,13 +43,14 @@ export default function OperatorControlPanel({
   const handleInjectSEU = async () => {
     setLoadingAction("SEU");
     try {
-      const res = await telemetryClient.injectSEU();
+      await telemetryClient.injectSEU();
       showFeedback(
         "error",
-        `[SEU STRIKE EXECUTED]: Invariant breach triggered. Interlock clamped.`
+        "Cosmic ray hit simulated — dangerous AI turn blocked before reaching thrusters!"
       );
-    } catch (err: any) {
-      showFeedback("error", `Failed to execute SEU strike: ${err?.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Unknown error";
+      showFeedback("error", `Simulation failed: ${msg}`);
     } finally {
       setLoadingAction(null);
     }
@@ -61,13 +59,14 @@ export default function OperatorControlPanel({
   const handleTriggerRecovery = async () => {
     setLoadingAction("RECOVERY");
     try {
-      const res = await telemetryClient.triggerRecovery();
+      await telemetryClient.triggerRecovery();
       showFeedback(
         "success",
-        `[IN-SITU RECOVERY VERIFIED]: Tensor layers repaired. Rate damping engaged.`
+        "AI memory repaired in under 1 ms using clean backup — no reboot needed!"
       );
-    } catch (err: any) {
-      showFeedback("error", `Failed to trigger recovery: ${err?.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Unknown error";
+      showFeedback("error", `Repair failed: ${msg}`);
     } finally {
       setLoadingAction(null);
     }
@@ -76,13 +75,14 @@ export default function OperatorControlPanel({
   const handleEngageSafeHold = async () => {
     setLoadingAction("SAFEHOLD");
     try {
-      const res = await telemetryClient.engageSafeHold();
+      await telemetryClient.engageSafeHold();
       showFeedback(
         "warning",
-        `[SAFE-HOLD ENGAGED]: B-Dot magnetorquers active. Sun-pointing locked.`
+        "Emergency Safe Mode on — simple magnetic coils are stabilizing the satellite."
       );
-    } catch (err: any) {
-      showFeedback("error", `Failed to engage safe-hold: ${err?.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Unknown error";
+      showFeedback("error", `Safe mode failed: ${msg}`);
     } finally {
       setLoadingAction(null);
     }
@@ -94,133 +94,142 @@ export default function OperatorControlPanel({
     onPollingModeChange(nextMode);
     showFeedback(
       "success",
-      `Telemetry transport switched to ${nextMode} mode (${
-        nextMode === "STREAMING" ? "50ms / 20Hz" : "250ms / 4Hz"
-      }).`
+      `Switched to ${nextMode} (${nextMode === "STREAMING" ? "20 Hz" : "4 Hz"}).`
     );
   };
 
   const handleResetNominal = () => {
     telemetryClient.resetToNominal();
-    showFeedback("success", "System reset to celestial tracking NOMINAL state.");
+    showFeedback("success", "Satellite returned to normal AI steering.");
   };
 
   return (
-    <div className="w-full bg-[#161B22] border border-[#30363D] rounded-lg p-4 flex flex-col gap-3 shadow-xl">
+    <div className="w-full bg-[#111927] border border-slate-800 rounded-xl p-4 flex flex-col gap-3.5 shadow-lg">
       {/* Panel Header */}
-      <div className="flex items-center justify-between border-b border-[#30363D] pb-2.5">
+      <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
         <div className="flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-cyan-400" />
-          <span className="font-mono text-xs font-bold tracking-wider text-slate-200">
-            OPERATOR COMMAND & INJECTION CONSOLE
-          </span>
+          <PlayCircle className="w-4 h-4 text-cyan-400" />
+          <div>
+            <h3 className="text-sm font-semibold text-white">
+              {technicalMode
+                ? "Fault Injection & Recovery Console"
+                : "Try It Live (Interactive Test)"}
+            </h3>
+            <p className="text-xs text-slate-400">
+              Test how RadZero stops space radiation glitches in real time
+            </p>
+          </div>
         </div>
-        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#0D1117] text-slate-400 border border-[#30363D]">
-          AUTH: FLIGHT LEAD (PRACHI)
-        </span>
+
+        <button
+          type="button"
+          onClick={handleResetNominal}
+          className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#0b111a] border border-slate-700 hover:border-emerald-500/60 text-emerald-300 flex items-center gap-1.5 transition-colors shrink-0"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Reset</span>
+        </button>
       </div>
 
-      {/* Primary Action Buttons Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {/* 1. Inject SEU Strike */}
+      {/* 3 Primary Plain-English Action Buttons */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        {/* 1. Simulate Cosmic Ray Hit */}
         <button
+          type="button"
           onClick={handleInjectSEU}
           disabled={loadingAction !== null}
-          className="group relative flex flex-col items-center justify-center p-3 rounded-lg border border-red-600/70 bg-red-950/40 hover:bg-red-900/60 active:scale-95 transition-all text-red-200 shadow-[0_0_15px_rgba(239,68,68,0.2)] hover:shadow-[0_0_20px_rgba(239,68,68,0.4)] disabled:opacity-50"
+          className="group flex flex-col items-start text-left p-3 rounded-xl border border-red-500/40 bg-red-950/30 hover:bg-red-950/55 active:scale-[0.99] transition-all disabled:opacity-50"
         >
-          <div className="p-2 rounded-full bg-red-900/60 mb-1.5 group-hover:scale-110 transition-transform">
-            <Radiation className="w-5 h-5 text-red-400 animate-spin-slow" />
+          <div className="flex items-center gap-2 mb-1">
+            <Radiation className="w-4 h-4 text-red-400" />
+            <span className="text-xs font-bold text-red-200">
+              {technicalMode ? "Inject SEU Bit-Flip" : "1. Hit with Cosmic Ray"}
+            </span>
           </div>
-          <span className="font-mono text-xs font-bold tracking-wide">
-            INJECT SEU STRIKE
-          </span>
-          <span className="text-[9px] font-mono text-red-400/80 mt-0.5">
-            Bitflip Radiation Hazard
+          <span className="text-[11px] text-red-300/80 leading-snug">
+            {technicalMode
+              ? "Mutates IEEE-754 weights & trips barrier"
+              : "Corrupts 1 AI number to test the safety brake"}
           </span>
         </button>
 
-        {/* 2. Trigger In-Situ Recovery */}
+        {/* 2. Fix AI Memory */}
         <button
+          type="button"
           onClick={handleTriggerRecovery}
           disabled={loadingAction !== null}
-          className="group relative flex flex-col items-center justify-center p-3 rounded-lg border border-cyan-500/70 bg-cyan-950/40 hover:bg-cyan-900/60 active:scale-95 transition-all text-cyan-200 shadow-[0_0_15px_rgba(6,182,212,0.2)] hover:shadow-[0_0_20px_rgba(6,182,212,0.4)] disabled:opacity-50"
+          className="group flex flex-col items-start text-left p-3 rounded-xl border border-cyan-500/40 bg-cyan-950/30 hover:bg-cyan-950/55 active:scale-[0.99] transition-all disabled:opacity-50"
         >
-          <div className="p-2 rounded-full bg-cyan-900/60 mb-1.5 group-hover:scale-110 transition-transform">
-            <RefreshCw className="w-5 h-5 text-cyan-300" />
+          <div className="flex items-center gap-2 mb-1">
+            <RefreshCw className="w-4 h-4 text-cyan-300" />
+            <span className="text-xs font-bold text-cyan-100">
+              {technicalMode ? "DMA Hot-Patch (<1ms)" : "2. Fix AI Memory"}
+            </span>
           </div>
-          <span className="font-mono text-xs font-bold tracking-wide">
-            TRIGGER IN-SITU RECOVERY
-          </span>
-          <span className="text-[9px] font-mono text-cyan-400/80 mt-0.5">
-            Self-Healing SVD Projection
+          <span className="text-[11px] text-cyan-300/80 leading-snug">
+            {technicalMode
+              ? "Restores pinned golden shadow mirror"
+              : "Copies clean backup in <1 ms (no reboot!)"}
           </span>
         </button>
 
-        {/* 3. Engage Safe-Hold */}
+        {/* 3. Emergency Safe Mode */}
         <button
+          type="button"
           onClick={handleEngageSafeHold}
           disabled={loadingAction !== null}
-          className="group relative flex flex-col items-center justify-center p-3 rounded-lg border border-amber-500/70 bg-amber-950/40 hover:bg-amber-900/60 active:scale-95 transition-all text-amber-200 shadow-[0_0_15px_rgba(245,158,11,0.2)] hover:shadow-[0_0_20px_rgba(245,158,11,0.4)] disabled:opacity-50"
+          className="group flex flex-col items-start text-left p-3 rounded-xl border border-amber-500/40 bg-amber-950/30 hover:bg-amber-950/55 active:scale-[0.99] transition-all disabled:opacity-50"
         >
-          <div className="p-2 rounded-full bg-amber-900/60 mb-1.5 group-hover:scale-110 transition-transform">
-            <ShieldAlert className="w-5 h-5 text-amber-400" />
+          <div className="flex items-center gap-2 mb-1">
+            <ShieldAlert className="w-4 h-4 text-amber-400" />
+            <span className="text-xs font-bold text-amber-100">
+              {technicalMode ? "Engage B-Dot Safe-Hold" : "3. Safe Parachute"}
+            </span>
           </div>
-          <span className="font-mono text-xs font-bold tracking-wide">
-            ENGAGE SAFE-HOLD
-          </span>
-          <span className="text-[9px] font-mono text-amber-400/80 mt-0.5">
-            B-Dot Rate Damping & Sun-Lock
-          </span>
-        </button>
-
-        {/* 4. Toggle Polling Mode */}
-        <button
-          onClick={handleTogglePolling}
-          className="group relative flex flex-col items-center justify-center p-3 rounded-lg border border-sky-500/60 bg-sky-950/40 hover:bg-sky-900/60 active:scale-95 transition-all text-sky-200 shadow-[0_0_12px_rgba(56,189,248,0.2)]"
-        >
-          <div className="p-2 rounded-full bg-sky-900/60 mb-1.5 group-hover:scale-110 transition-transform">
-            <Radio className="w-5 h-5 text-sky-400" />
-          </div>
-          <span className="font-mono text-xs font-bold tracking-wide">
-            TOGGLE POLLING MODE
-          </span>
-          <span className="text-[9px] font-mono text-sky-300 font-semibold mt-0.5">
-            Active: {pollingMode} ({pollingMode === "STREAMING" ? "20Hz" : "4Hz"})
+          <span className="text-[11px] text-amber-300/80 leading-snug">
+            {technicalMode
+              ? "Proportional rate damping (-Kd * omega)"
+              : "Pauses AI & uses magnetic spin-braking"}
           </span>
         </button>
       </div>
 
-      {/* Auxiliary Quick Reset Button & Feedback Banner */}
-      <div className="flex flex-wrap items-center justify-between pt-1 gap-2">
-        <button
-          onClick={handleResetNominal}
-          className="px-3 py-1.5 rounded text-xs font-mono bg-[#0D1117] border border-emerald-500/40 hover:border-emerald-500 text-emerald-400 flex items-center gap-1.5 transition-colors"
-        >
-          <Zap className="w-3.5 h-3.5 text-emerald-400" />
-          Quick Reset to Celestial Tracking Nominal
-        </button>
-
-        {/* Dynamic Command Feedback Notification */}
-        {feedback && (
-          <div
-            className={`flex items-center gap-2 px-3 py-1 rounded text-xs font-mono border backdrop-blur animate-fade-in ${
-              feedback.type === "success"
-                ? "bg-emerald-950/80 border-emerald-500 text-emerald-300"
-                : feedback.type === "warning"
-                ? "bg-amber-950/80 border-amber-500 text-amber-300"
-                : "bg-red-950/80 border-red-500 text-red-300"
-            }`}
+      {/* Technical View: Polling Mode Switch */}
+      {technicalMode && (
+        <div className="flex items-center justify-between pt-1 border-t border-slate-800/80">
+          <span className="text-[11px] text-slate-400 font-mono">
+            Transport: {pollingMode} ({pollingMode === "STREAMING" ? "20 Hz" : "4 Hz"})
+          </span>
+          <button
+            type="button"
+            onClick={handleTogglePolling}
+            className="px-2.5 py-1 rounded-lg border border-slate-700 bg-[#0b111a] hover:border-sky-500/60 text-sky-300 text-xs font-medium flex items-center gap-1.5"
           >
-            {feedback.type === "success" ? (
-              <CheckCircle2 className="w-3.5 h-3.5" />
-            ) : (
-              <AlertCircle className="w-3.5 h-3.5" />
-            )}
-            <span>{feedback.message}</span>
-            <span className="text-[10px] text-slate-400">({feedback.timestamp})</span>
-          </div>
-        )}
-      </div>
+            <Radio className="w-3.5 h-3.5" />
+            <span>Switch to {pollingMode === "STREAMING" ? "Polling" : "Streaming"}</span>
+          </button>
+        </div>
+      )}
+
+      {/* Feedback Banner */}
+      {feedback && (
+        <div
+          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs border ${
+            feedback.type === "success"
+              ? "bg-emerald-950/60 border-emerald-500/50 text-emerald-200"
+              : feedback.type === "warning"
+              ? "bg-amber-950/60 border-amber-500/50 text-amber-200"
+              : "bg-red-950/60 border-red-500/50 text-red-200"
+          }`}
+        >
+          {feedback.type === "success" ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 shrink-0" />
+          )}
+          <span>{feedback.message}</span>
+        </div>
+      )}
     </div>
   );
 }
