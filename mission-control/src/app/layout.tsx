@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "RadZero // Mission Control HUD",
+  title: "RadZero — Satellite AI Safety Dashboard",
   description:
-    "RadZero In-Situ Fault-Tolerant Inference Runtime for Embedded Edge AI - Real-Time Mission Control HUD & Dynamic Actuator Barrier",
+    "Live satellite AI safety monitor: blocks radiation-corrupted steering commands and repairs memory in under 1 millisecond without rebooting.",
   icons: {
     icon: "/logo.png",
     shortcut: "/logo.png",
@@ -19,7 +19,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className="bg-[#0D1117] text-[#C9D1D9] antialiased min-h-screen">
+      <body className="bg-[#0b111a] text-slate-200 antialiased min-h-screen">
         {children}
       </body>
     </html>
