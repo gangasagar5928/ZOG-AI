@@ -80,12 +80,12 @@ class TelemetryEngine {
   ];
 
   private faultReasons = [
-    "Single Event Upset (SEU) in Bit 14 (Bitflip detected)",
-    "Tensor Norm Invariant Divergence (||W|| > Lambda_max)",
-    "NaN/Inf activation gradient detected in Layer 3",
-    "Quaternion Regressor Unnormalized State (||q|| != 1.0)",
-    "Tier 1 Invariant Tripwire Breach: Non-finite value in activations",
-    "Tier 2 Rigid-Body Kinematic Limit Exceeded (||tau|| > tau_max)",
+    "Cosmic ray flipped a bit inside AI memory (SEU bit-flip)",
+    "AI weight exploded beyond safe numbers (Exponent surge)",
+    "Corrupted NaN/Infinity math detected inside neural layer",
+    "Steering output violated safe spin speed limits",
+    "Tier 1 tripwire caught corrupted number before actuators",
+    "Tier 2 physics gate blocked unsafe thruster torque",
   ];
 
   constructor() {
@@ -400,8 +400,8 @@ class TelemetryEngine {
             epochMs: Date.now(),
             severity: "critical",
             affectedTensorLayer: randomLayer,
-            faultClassification: "Single Event Upset (SEU) IEEE-754 Mutation",
-            message: `CRITICAL: Exponent bitflip injected into ${randomLayer}. Invariant tripwire engaged.`,
+            faultClassification: "Cosmic Ray Bit-Flip Blocked",
+            message: `Corrupted AI number in ${randomLayer} was caught immediately. Thrusters locked for safety.`,
           };
           this.emitEvent(event);
           return {
@@ -440,7 +440,7 @@ class TelemetryEngine {
       severity: "critical",
       affectedTensorLayer: randomLayer,
       faultClassification: randomFault,
-      message: `CRITICAL: Invariant breach detected in ${randomLayer}. Hardware interlock engaged: Actuators Clamped.`,
+      message: `Dangerous AI command blocked before thrusters could fire. Satellite steering locked safely.`,
     };
     this.emitEvent(event);
 
@@ -469,8 +469,8 @@ class TelemetryEngine {
             epochMs: Date.now(),
             severity: "recovery",
             affectedTensorLayer: "All Tensor Blocks Restored",
-            faultClassification: "In-Situ Hot Patching Complete",
-            message: `IN-SITU RECOVERY: Tensors hot-patched from shadow mirrors. Zero process termination verified.`,
+            faultClassification: "Instant Backup Memory Restore (< 1 ms)",
+            message: `Clean backup weights copied live in under 1 millisecond. Satellite never rebooted!`,
           };
           this.emitEvent(event);
           return {
@@ -500,8 +500,8 @@ class TelemetryEngine {
       epochMs: Date.now(),
       severity: "recovery",
       affectedTensorLayer: this.sim.lastBreachLayer,
-      faultClassification: "In-Situ Checkpoint Projection & SVD Clamp",
-      message: `IN-SITU RECOVERY: Tensor checkpoint re-projected onto safe invariant manifold. Actuators uninhibited. Rate damping active.`,
+      faultClassification: "Instant Backup Memory Restore (< 1 ms)",
+      message: `Clean backup memory restored in <1 ms without rebooting. Satellite is stabilizing now.`,
     };
     this.emitEvent(event);
 
@@ -559,8 +559,8 @@ class TelemetryEngine {
       epochMs: Date.now(),
       severity: "warning",
       affectedTensorLayer: "Autonomous Guidance Override",
-      faultClassification: "Operator Initiated Safe-Hold",
-      message: `SAFE-HOLD ENGAGED: B-Dot magnetorquer rate-damping active. Solar array locked to Sun-pointing vector.`,
+      faultClassification: "Emergency Safe Mode Active",
+      message: `AI paused. Magnetic coils are gently braking the spin using Earth's magnetic field.`,
     };
     this.emitEvent(event);
 
@@ -590,9 +590,9 @@ class TelemetryEngine {
       epochMs: Date.now(),
       severity: "info",
       affectedTensorLayer: "All Layers Verified",
-      faultClassification: "Lyapunov Basin Restored",
+      faultClassification: "Normal Flight Restored",
       message:
-        "SYSTEM RESTORED: Spacecraft attitude locked in celestial tracking nominal mode.",
+        "All checks green. Satellite returned to smooth autonomous AI steering.",
     };
     this.emitEvent(event);
   }

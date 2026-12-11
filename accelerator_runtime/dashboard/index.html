@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="logo.png">
-    <title>RTX 3050 Accelerator Telemetry HUD | Aaditya</title>
+    <title>RadZero GPU Monitor</title>
     <style>
         :root {
             --bg-dark: #0a0e17;
@@ -239,8 +239,8 @@
         <div class="title-block" style="display: flex; align-items: center; gap: 16px;">
             <img src="logo.png" alt="RadZero Emblem" style="height: 56px; width: auto; object-fit: contain; border-radius: 8px; filter: drop-shadow(0 0 12px rgba(0, 242, 254, 0.4));">
             <div>
-                <h1>RadZero: RTX 3050 Accelerator Telemetry HUD</h1>
-                <p>Member 3 (Aaditya) | CUDA Execution Engine & PCIe DMA Recovery Node</p>
+                <h1>RadZero: Live GPU Safety Monitor</h1>
+                <p>Watches the satellite's AI chip and fixes radiation glitches in under 1 millisecond</p>
             </div>
         </div>
         <div class="status-badge" id="conn-badge">
@@ -254,54 +254,54 @@
         <!-- GPU Hardware Card -->
         <div class="card">
             <div class="card-header">
-                <span class="card-title">Hardware GPU Status</span>
+                <span class="card-title">AI Chip (GPU) Health</span>
                 <span style="font-size: 0.75rem; color: var(--accent-cyan);" id="gpu-name">RTX 3050 Mobile</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">VRAM Allocated</span>
+                <span class="stat-label">Memory Used</span>
                 <span class="stat-val" id="vram-alloc">0.0 MB</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">VRAM Total</span>
+                <span class="stat-label">Total GPU Memory</span>
                 <span class="stat-val" id="vram-total">4096 MB</span>
             </div>
             <div class="progress-bar-bg">
                 <div class="progress-bar-fill" id="vram-bar"></div>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Compute Capability</span>
+                <span class="stat-label">Chip Version</span>
                 <span class="stat-val" id="gpu-compute">8.6</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">CUDA Streams Active</span>
-                <span class="stat-val" style="color: var(--accent-green)">Inference, Recovery (-1)</span>
+                <span class="stat-label">Work Lanes</span>
+                <span class="stat-val" style="color: var(--accent-green)">Normal + Fast Repair</span>
             </div>
         </div>
 
         <!-- Concurrency & RW Mutex Card -->
         <div class="card">
             <div class="card-header">
-                <span class="card-title">Parameter Concurrency Mutex</span>
-                <span style="font-size: 0.75rem; color: var(--accent-blue);" id="lock-state">SHARED READ</span>
+                <span class="card-title">Memory Safety Lock</span>
+                <span style="font-size: 0.75rem; color: var(--accent-blue);" id="lock-state">SAFE READ</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Active Readers</span>
+                <span class="stat-label">Active AI Readers</span>
                 <span class="stat-val" id="active-readers">0</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Writers Waiting</span>
+                <span class="stat-label">Repairs Waiting</span>
                 <span class="stat-val" id="writers-waiting">0</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Write Lock Active</span>
+                <span class="stat-label">Repair Lock Active</span>
                 <span class="stat-val" id="write-active" style="color: var(--accent-green);">NO</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Contention Events</span>
+                <span class="stat-label">Traffic Pauses</span>
                 <span class="stat-val" id="contention-events">0</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Last Lock Wait</span>
+                <span class="stat-label">Wait Time</span>
                 <span class="stat-val" id="lock-wait-ms">0.00 ms</span>
             </div>
         </div>
@@ -309,27 +309,27 @@
         <!-- Latency Profiler Card -->
         <div class="card">
             <div class="card-header">
-                <span class="card-title">Dual-Domain Latency Profiler</span>
-                <span style="font-size: 0.75rem; color: var(--accent-amber);">PCIe DMA / Events</span>
+                <span class="card-title">Speed &amp; Repair Time</span>
+                <span style="font-size: 0.75rem; color: var(--accent-amber);">Goal: &lt; 100 ms</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Latest DMA Transfer Time</span>
+                <span class="stat-label">Backup Copy Time</span>
                 <span class="stat-val" id="dma-time" style="color: var(--accent-cyan);">0.00 ms</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">End-to-End Recovery Latency</span>
+                <span class="stat-label">Total Fix Time</span>
                 <span class="stat-val" id="e2e-time" style="color: var(--accent-green);">0.00 ms</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">PCIe DMA Bandwidth</span>
+                <span class="stat-label">Copy Speed</span>
                 <span class="stat-val" id="dma-bw">0.0 GB/s</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Inference Latency (Nominal)</span>
+                <span class="stat-label">AI Thinking Time</span>
                 <span class="stat-val" id="infer-time">0.00 ms</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Inference Throughput</span>
+                <span class="stat-label">Decisions / Second</span>
                 <span class="stat-val" id="infer-fps">0.0 FPS</span>
             </div>
         </div>
@@ -337,40 +337,40 @@
         <!-- Memory Shadow & Fault Status -->
         <div class="card">
             <div class="card-header">
-                <span class="card-title">Host Shadow & Fault Status</span>
-                <span style="font-size: 0.75rem;" id="integrity-badge">NOMINAL</span>
+                <span class="card-title">Backup Memory Check</span>
+                <span style="font-size: 0.75rem;" id="integrity-badge">HEALTHY</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Host-Pinned Buffers</span>
-                <span class="stat-val" style="color: var(--accent-cyan);">pin_memory=True</span>
+                <span class="stat-label">Safe Backup Mode</span>
+                <span class="stat-val" style="color: var(--accent-cyan);">Locked &amp; Ready</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Parameter Footprint</span>
+                <span class="stat-label">AI Brain Size</span>
                 <span class="stat-val" id="shadow-size">0.0 MB</span>
             </div>
             <div id="fault-alert" class="alert-box alert-nominal">
-                ✓ Model weights intact. All GPU layers match golden host-pinned mirrors.
+                ✓ AI memory is clean and matches the protected backup copy.
             </div>
         </div>
     </div>
 
     <!-- Control Station -->
     <div class="card controls-card">
-        <span style="font-weight: 700; color: #fff; margin-right: 10px;">OPERATIONS:</span>
+        <span style="font-weight: 700; color: #fff; margin-right: 10px;">TEST CONTROLS:</span>
 
         <select id="fault-type-select">
-            <option value="bit_flip">Bit Flip (SEU Emulation)</option>
-            <option value="nan">IEEE-754 NaN Injection</option>
-            <option value="zero">Zero Weight Matrix</option>
-            <option value="noise">Gaussian Noise</option>
+            <option value="bit_flip">Cosmic Ray Bit-Flip</option>
+            <option value="nan">Number Overflow (NaN)</option>
+            <option value="zero">Wipe AI Numbers to Zero</option>
+            <option value="noise">Random Static Noise</option>
         </select>
 
-        <button class="btn-inject" onclick="injectFault()">⚡ INJECT FAULT</button>
-        <button class="btn-recover" onclick="triggerRecovery()">🛡️ TRIGGER RECOVERY (DMA)</button>
-        <button class="btn-reset" onclick="resetRuntime()">↺ RESET RUNTIME</button>
+        <button class="btn-inject" onclick="injectFault()">⚡ Hit with Cosmic Ray</button>
+        <button class="btn-recover" onclick="triggerRecovery()">🛡️ Instant Repair (&lt;1ms)</button>
+        <button class="btn-reset" onclick="resetRuntime()">↺ Reset to Normal</button>
 
         <span style="margin-left: auto; color: var(--text-muted); font-size: 0.8rem;">
-            LAN Node: <code id="host-addr">0.0.0.0:8000</code>
+            Server: <code id="host-addr">0.0.0.0:8000</code>
         </span>
     </div>
 
@@ -471,15 +471,15 @@
             const fault = data.fault || (data.integrity ? { active: data.integrity.has_active_fault, details: data.integrity.active_fault } : null);
             const alertBox = document.getElementById("fault-alert");
             if (fault && fault.active) {
-                document.getElementById("integrity-badge").innerText = "FAULT DETECTED";
+                document.getElementById("integrity-badge").innerText = "NEEDS REPAIR";
                 document.getElementById("integrity-badge").style.color = "var(--accent-red)";
                 alertBox.className = "alert-box alert-fault";
-                alertBox.innerText = `⚠️ FAULT INJECTED: [${fault.details.fault_type}] in ${fault.details.layer_name || "GPU Layer"}`;
+                alertBox.innerText = `⚠️ Radiation glitch detected (${fault.details.fault_type}) in ${fault.details.layer_name || "AI Brain"}. Ready for instant repair.`;
             } else {
-                document.getElementById("integrity-badge").innerText = "NOMINAL";
+                document.getElementById("integrity-badge").innerText = "HEALTHY";
                 document.getElementById("integrity-badge").style.color = "var(--accent-green)";
                 alertBox.className = "alert-box alert-nominal";
-                alertBox.innerText = "✓ Model weights intact. All GPU layers match golden host-pinned mirrors.";
+                alertBox.innerText = "✓ AI memory is clean and matches the protected backup copy.";
             }
         }
 

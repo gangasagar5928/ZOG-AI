@@ -8,23 +8,24 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  Legend,
   CartesianGrid,
   ReferenceLine,
   Area,
   AreaChart,
 } from "recharts";
 import { LatencyMetric, KinematicMetric } from "@/types/telemetry";
-import { Activity, Clock, Zap } from "lucide-react";
+import { Activity, Clock } from "lucide-react";
 
 interface LatencyKinematicsChartsProps {
   latencyHistory: LatencyMetric[];
   kinematicHistory: KinematicMetric[];
+  technicalMode?: boolean;
 }
 
 export default function LatencyKinematicsCharts({
   latencyHistory,
   kinematicHistory,
+  technicalMode = false,
 }: LatencyKinematicsChartsProps) {
   const latestLatency = latencyHistory[latencyHistory.length - 1] || {
     p50: 3.8,
@@ -42,32 +43,38 @@ export default function LatencyKinematicsCharts({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full">
-      {/* 1. Recovery Latency Distribution Chart (P50, P95) */}
-      <div className="bg-[#161B22] border border-[#30363D] rounded-lg p-3.5 flex flex-col shadow-xl">
-        <div className="flex items-center justify-between mb-2">
+      {/* 1. Repair Speed Chart */}
+      <div className="bg-[#111927] border border-slate-800 rounded-xl p-4 flex flex-col shadow-lg">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-cyan-400" />
             <div>
-              <div className="font-mono text-xs font-bold tracking-wider text-slate-200">
-                RECOVERY LATENCY DISTRIBUTION (P₅₀, P₉₅)
-              </div>
-              <div className="text-[10px] font-mono text-slate-400">
-                In-situ self-healing cycle benchmark & network transit
-              </div>
+              <h3 className="text-sm font-semibold text-white">
+                {technicalMode
+                  ? "Recovery Latency (P50 / P95)"
+                  : "Repair Speed (Goal: < 25 ms)"}
+              </h3>
+              <p className="text-xs text-slate-400">
+                {technicalMode
+                  ? "DMA hot-patch cycle & transit latency"
+                  : "How fast RadZero repairs AI memory without rebooting"}
+              </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 font-mono text-xs">
-            <span className="px-2 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-cyan-400">
-              P₅₀: <strong className="text-white">{latestLatency.p50} ms</strong>
+
+          <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
+            <span className="px-2.5 py-1 rounded-lg bg-[#0b111a] border border-slate-800 text-cyan-300 font-semibold">
+              {technicalMode ? `P50: ${latestLatency.p50} ms` : `${latestLatency.p50} ms`}
             </span>
-            <span className="px-2 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-amber-400">
-              P₉₅: <strong className="text-white">{latestLatency.p95} ms</strong>
-            </span>
+            {technicalMode && (
+              <span className="px-2.5 py-1 rounded-lg bg-[#0b111a] border border-slate-800 text-amber-300 font-semibold">
+                P95: {latestLatency.p95} ms
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Recharts Area/Line Chart */}
-        <div className="h-48 w-full mt-1">
+        <div className="h-44 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={latencyHistory}
@@ -75,24 +82,24 @@ export default function LatencyKinematicsCharts({
             >
               <defs>
                 <linearGradient id="p50Gradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.4} />
+                  <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.35} />
                   <stop offset="95%" stopColor="#06B6D4" stopOpacity={0.0} />
                 </linearGradient>
                 <linearGradient id="p95Gradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.3} />
+                  <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.25} />
                   <stop offset="95%" stopColor="#F59E0B" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#21262D" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
               <XAxis
                 dataKey="timestamp"
-                stroke="#6E7681"
-                tick={{ fontSize: 9, fontFamily: "monospace" }}
+                stroke="#64748b"
+                tick={{ fontSize: 10 }}
                 interval="preserveStartEnd"
               />
               <YAxis
-                stroke="#6E7681"
-                tick={{ fontSize: 9, fontFamily: "monospace" }}
+                stroke="#64748b"
+                tick={{ fontSize: 10 }}
                 domain={[0, "auto"]}
                 unit="ms"
               />
@@ -101,31 +108,36 @@ export default function LatencyKinematicsCharts({
                   if (active && payload && payload.length) {
                     const data = payload[0].payload as LatencyMetric;
                     return (
-                      <div className="bg-[#0D1117]/95 border border-[#30363D] p-2 rounded shadow-2xl font-mono text-xs">
-                        <div className="text-[10px] text-slate-400 mb-1 border-b border-[#30363D] pb-1">
+                      <div className="bg-[#0b111a]/95 border border-slate-700 p-2.5 rounded-lg shadow-xl text-xs">
+                        <div className="text-slate-400 mb-1 font-mono text-[10px]">
                           {data.timestamp}
                         </div>
-                        <div className="text-cyan-400">P₅₀ (Median): {data.p50} ms</div>
-                        <div className="text-amber-400">P₉₅ (95th %): {data.p95} ms</div>
-                        <div className="text-slate-400 text-[10px]">
-                          Raw Latency: {data.rawLatencyMs} ms
+                        <div className="text-cyan-300 font-medium">
+                          {technicalMode ? "P50 (Median)" : "Typical Repair"}:{" "}
+                          {data.p50} ms
                         </div>
+                        {technicalMode && (
+                          <div className="text-amber-300 font-medium">
+                            P95 (Peak): {data.p95} ms
+                          </div>
+                        )}
                       </div>
                     );
                   }
                   return null;
                 }}
               />
-              <ReferenceLine y={25} stroke="#EF4444" strokeDasharray="4 4" label="" />
-              <Area
-                type="monotone"
-                dataKey="p95"
-                stroke="#F59E0B"
-                strokeWidth={2}
-                fillOpacity={1}
-                fill="url(#p95Gradient)"
-                name="P95 Latency"
-              />
+              <ReferenceLine y={25} stroke="#EF4444" strokeDasharray="4 4" />
+              {technicalMode && (
+                <Area
+                  type="monotone"
+                  dataKey="p95"
+                  stroke="#F59E0B"
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#p95Gradient)"
+                />
+              )}
               <Area
                 type="monotone"
                 dataKey="p50"
@@ -133,106 +145,117 @@ export default function LatencyKinematicsCharts({
                 strokeWidth={2}
                 fillOpacity={1}
                 fill="url(#p50Gradient)"
-                name="P50 Latency"
               />
             </AreaChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      {/* 2. Kinematic Acceleration Trends Chart */}
-      <div className="bg-[#161B22] border border-[#30363D] rounded-lg p-3.5 flex flex-col shadow-xl">
-        <div className="flex items-center justify-between mb-2">
+      {/* 2. Satellite Stability / Spin Speed Chart */}
+      <div className="bg-[#111927] border border-slate-800 rounded-xl p-4 flex flex-col shadow-lg">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
             <Activity className="w-4 h-4 text-emerald-400" />
             <div>
-              <div className="font-mono text-xs font-bold tracking-wider text-slate-200">
-                KINEMATIC ACCELERATION & RATE TRENDS
-              </div>
-              <div className="text-[10px] font-mono text-slate-400">
-                Linear accelerations [ax, ay, az] & angular acceleration α_total
-              </div>
+              <h3 className="text-sm font-semibold text-white">
+                {technicalMode
+                  ? "Kinematic Acceleration & Angular Rate"
+                  : "Satellite Stability (Spin Speed)"}
+              </h3>
+              <p className="text-xs text-slate-400">
+                {technicalMode
+                  ? "Axis accelerations [ax, ay, az] & alpha_total"
+                  : "Lower & flatter means the satellite is calm and steady"}
+              </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 font-mono text-xs">
-            <span className="px-2 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-emerald-400">
-              |α|: <strong className="text-white">{latestKinematic.alphaTotal} rad/s²</strong>
-            </span>
-          </div>
+          <span className="px-2.5 py-1 rounded-lg bg-[#0b111a] border border-slate-800 text-emerald-300 font-mono text-xs font-semibold tabular-nums">
+            {technicalMode
+              ? `|α|: ${latestKinematic.alphaTotal} rad/s²`
+              : `${latestKinematic.angularRateMag}°/s`}
+          </span>
         </div>
 
-        {/* Recharts Kinematics Multi-Line Chart */}
-        <div className="h-48 w-full mt-1">
+        <div className="h-44 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={kinematicHistory}
               margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#21262D" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
               <XAxis
                 dataKey="timestamp"
-                stroke="#6E7681"
-                tick={{ fontSize: 9, fontFamily: "monospace" }}
+                stroke="#64748b"
+                tick={{ fontSize: 10 }}
                 interval="preserveStartEnd"
               />
               <YAxis
-                stroke="#6E7681"
-                tick={{ fontSize: 9, fontFamily: "monospace" }}
-                unit="m/s²"
+                stroke="#64748b"
+                tick={{ fontSize: 10 }}
+                unit={technicalMode ? "m/s²" : "°/s"}
               />
               <Tooltip
                 content={({ active, payload }) => {
                   if (active && payload && payload.length) {
                     const data = payload[0].payload as KinematicMetric;
                     return (
-                      <div className="bg-[#0D1117]/95 border border-[#30363D] p-2 rounded shadow-2xl font-mono text-xs">
-                        <div className="text-[10px] text-slate-400 mb-1 border-b border-[#30363D] pb-1">
+                      <div className="bg-[#0b111a]/95 border border-slate-700 p-2.5 rounded-lg shadow-xl text-xs">
+                        <div className="text-slate-400 mb-1 font-mono text-[10px]">
                           {data.timestamp}
                         </div>
-                        <div className="text-cyan-400">ax: {data.ax} m/s²</div>
-                        <div className="text-sky-400">ay: {data.ay} m/s²</div>
-                        <div className="text-purple-400">az: {data.az} m/s²</div>
-                        <div className="text-amber-400 border-t border-[#30363D] mt-1 pt-0.5">
-                          Total α: {data.alphaTotal} rad/s²
-                        </div>
+                        {technicalMode ? (
+                          <>
+                            <div className="text-cyan-300">ax: {data.ax} m/s²</div>
+                            <div className="text-sky-300">ay: {data.ay} m/s²</div>
+                            <div className="text-purple-300">az: {data.az} m/s²</div>
+                            <div className="text-amber-300 mt-1">
+                              Total α: {data.alphaTotal} rad/s²
+                            </div>
+                          </>
+                        ) : (
+                          <div className="text-emerald-300 font-medium">
+                            Spin Speed: {data.angularRateMag}°/s
+                          </div>
+                        )}
                       </div>
                     );
                   }
                   return null;
                 }}
               />
-              <Line
-                type="monotone"
-                dataKey="ax"
-                stroke="#06B6D4"
-                strokeWidth={1.5}
-                dot={false}
-                name="ax"
-              />
-              <Line
-                type="monotone"
-                dataKey="ay"
-                stroke="#38BDF8"
-                strokeWidth={1.5}
-                dot={false}
-                name="ay"
-              />
-              <Line
-                type="monotone"
-                dataKey="az"
-                stroke="#A855F7"
-                strokeWidth={1.5}
-                dot={false}
-                name="az"
-              />
-              <Line
-                type="monotone"
-                dataKey="alphaTotal"
-                stroke="#F59E0B"
-                strokeWidth={2}
-                dot={false}
-                name="alphaTotal"
-              />
+              {technicalMode ? (
+                <>
+                  <Line
+                    type="monotone"
+                    dataKey="ax"
+                    stroke="#06B6D4"
+                    strokeWidth={1.8}
+                    dot={false}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="ay"
+                    stroke="#38BDF8"
+                    strokeWidth={1.8}
+                    dot={false}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="az"
+                    stroke="#A855F7"
+                    strokeWidth={1.8}
+                    dot={false}
+                  />
+                </>
+              ) : (
+                <Line
+                  type="monotone"
+                  dataKey="angularRateMag"
+                  stroke="#10B981"
+                  strokeWidth={2}
+                  dot={false}
+                />
+              )}
             </LineChart>
           </ResponsiveContainer>
         </div>
